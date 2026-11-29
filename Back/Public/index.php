@@ -54,6 +54,8 @@ $router->post("/misOfertas/estado/{id}", ControladorOfertas::class."@cambiarEsta
 $router->post("/api/solicitud/finalizar", ControladorAPISolicitud::class."@finalizarSolicitud");
 $router->get("/adminUsers/editar/{id}",  ControladorAdmin::class."@formEditarUsuario");
 $router->post("/adminUsers/editar/{id}", ControladorAdmin::class."@guardarEdicionUsuario");
+$router->get("/misOfertas/editar/{id}",  ControladorOfertas::class."@formEditar");
+$router->post("/misOfertas/editar/{id}", ControladorOfertas::class."@actualizarOferta");
 $router->dispatch($_SERVER['REQUEST_METHOD'],$_SERVER['REQUEST_URI']);
 
 

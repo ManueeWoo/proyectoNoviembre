@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="/assets/css/solicitudes.css">
+
 
 <section class="solicitud">
     <h1 class="sTitulo">Mis solicitudes</h1>
@@ -38,7 +38,6 @@
             <button type="button" class="sBtn sBtnNo sol__ped-env" data-accion="cancelar">Cancelar</button>
             <button type="button" class="sBtn sBtnok sFinalizar" data-accion="finalizar">Marcar como finalizado</button>
             <span class="sEsperando">Esperando a la otra parte</span>
-            <a class="sBtn sOtro sVer">Ver oferta</a>
         </div>
     </article>
 </div>

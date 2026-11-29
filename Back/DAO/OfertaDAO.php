@@ -62,6 +62,18 @@ class OfertaDAO{
         return $pStatment->execute([":activo" => (int)$activo, ":id"=> $id]);
     }
 
+    public function actualizarOfertaEdicion(int $id, int $puntos, string $descripcion, int $tiempo, bool $activo, int $idUser): bool {
+    $stmt = $this->pdo->prepare(
+        "UPDATE oferta
+            SET puntos = :puntos, descripcion = :descripcion, tiempo_estimado = :tiempo, activo = :activo
+          WHERE id = :id AND id_user = :user"
+    );
+    return $stmt->execute([
+        ":puntos" => $puntos, ":descripcion" => $descripcion, ":tiempo" => $tiempo,
+        ":activo" => (int)$activo, ":id" => $id, ":user" => $idUser,
+    ]);
+}
+
     //QUERY
 
     public function findAll(): array{
