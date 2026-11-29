@@ -11,8 +11,8 @@ class CandidatosDAO {
         $this->pdo = ConexionDB::getConnection();
     }
 
-    public function registrar(Usuario $c, array $idsServicios): bool {
-        $res = false;
+    public function registrar(Usuario $c, array $idsServicios): ?int {
+        $res = null;
         try {
             $this->pdo->beginTransaction();
 
@@ -43,7 +43,7 @@ class CandidatosDAO {
             }
 
             $this->pdo->commit();
-            $res = true;
+            $res = $Id;
         } catch (\Throwable $e) {
             if ($this->pdo->inTransaction()) {
                 $this->pdo->rollBack();

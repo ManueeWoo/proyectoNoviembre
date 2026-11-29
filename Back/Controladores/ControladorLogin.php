@@ -3,6 +3,7 @@ namespace App\Controladores;
 
 use App\DAO\UsuarioDAO;
 use App\Helpers\Sesion;
+use App\Helpers\Validador;
 use Twig\Environment;
 use App\Modelo\Usuario;
 use App\Helpers\Login;
@@ -47,12 +48,12 @@ class ControladorLogin{
     ]);
 }
 
-   public function guardarPerfil(){
+   
+public function guardarPerfil(){
 
     $u = Sesion::dameLaSesion("user");
 
     $repo = new UsuarioDAO();
-    $errores = [];
 
     $valores = [
         "nombre" => trim($_POST['nombre'] ?? ''),
@@ -61,21 +62,42 @@ class ControladorLogin{
         "telefono" => trim($_POST['telefono'] ?? '')
     ];
 
-    // Validaciones
-    if ($valores["nombre"] === '') {
-        $errores[] = 'El nombre es obligatorio.';
+    $errores = array_merge(
+        Validador::personales($valores),
+        Validador::archivo(
+            'foto',
+            $_FILES['foto'] ?? null,
+            [
+                'image/jpeg' => 'jpg',
+                'image/png' => 'png',
+                'image/webp' => 'webp'
+            ],
+            2
+        )
+    );
+
+    if (!empty($errores)) {
+        echo $this->twig->render("contenidos/verPerfil.html.twig", [
+            "usuario" => $u,
+            "editar" => true,
+            "errores" => $errores,
+            "valores" => $valores
+        ]);
     }
 
-    if ($valores["ap1"] === '') {
-        $errores[] = 'El primer apellido es obligatorio.';
+    if (!$repo->actualizarPerfil(
+        $u->getId(),
+        $valores["nombre"],
+        $valores["ap1"],
+        $valores["ap2"],
+        $valores["telefono"]
+    )) {
+        $errores['general'] = "No se pudieron actualizar los datos.";
     }
 
-    if (!preg_match('/^[0-9+ ]{9,15}$/', $valores["telefono"])) {
-        $errores[] = 'El teléfono no es válido.';
-    }
-
-    if (isset($_FILES['foto']) &&
-        $_FILES['foto']['error'] === UPLOAD_ERR_OK) {
+    if (empty($errores) &&
+        isset($_FILES['foto']) &&
+        $_FILES['foto']['error'] !== UPLOAD_ERR_NO_FILE) {
 
         $formatos = [
             'image/jpeg' => 'jpg',
@@ -84,65 +106,41 @@ class ControladorLogin{
         ];
 
         $tipo = mime_content_type($_FILES['foto']['tmp_name']);
+        $extension = $formatos[$tipo];
 
-        if (!isset($formatos[$tipo])) {
+        $nombreFoto = 'usuario_' . $u->getId() . '.' . $extension;
 
-            $errores[] = "Formato de imagen no permitido.";
+        $destino = __DIR__ . '/../Public/upload/' . $nombreFoto;
+
+        if (move_uploaded_file($_FILES['foto']['tmp_name'], $destino)) {
+
+            if ($repo->actualizarFoto($u->getId(), $nombreFoto)) {
+                $u->setFoto($nombreFoto);
+            } else {
+                $errores['foto'] = "No se pudo actualizar la foto en la base de datos.";
+            }
 
         } else {
-
-            $nombreFoto = 'usuario_' . $u->getId() . '.' . $formatos[$tipo];
-
-            $destino = __DIR__ . '/../Public/upload/' . $nombreFoto;
-
-            if (move_uploaded_file($_FILES['foto']['tmp_name'], $destino)) {
-
-                $u->setFoto($nombreFoto);
-
-                if (!$repo->actualizarFoto($u->getId(), $nombreFoto)) {
-                    $errores[] = "No se pudo actualizar la foto en la base de datos.";
-                }
-
-            } else {
-                $errores[] = "Error al subir la fotografía.";
-            }
+            $errores['foto'] = "Error al subir la fotografía.";
         }
     }
 
     if (!empty($errores)) {
-
         echo $this->twig->render("contenidos/verPerfil.html.twig", [
             "usuario" => $u,
             "editar" => true,
             "errores" => $errores,
             "valores" => $valores
         ]);
-
-        return;
     }
 
-    if ($repo->actualizarPerfil(
-        $u->getId(),
-        $valores["nombre"],
-        $valores["ap1"],
-        $valores["ap2"],
-        $valores["telefono"]
-    )) {
- $u->setNombre($valores["nombre"]);
+    $u->setNombre($valores["nombre"]);
     $u->setAp1($valores["ap1"]);
     $u->setAp2($valores["ap2"]);
     $u->setTelefono($valores["telefono"]);
-        header("Location: /verperfil");
-        exit;
 
-    } else {
-
-        echo $this->twig->render("contenidos/verPerfil.html.twig", [
-            "usuario" => $u,
-            "editar" => true,
-            "errores" => ["No se pudieron actualizar los datos."],
-            "valores" => $valores
-        ]);
-    }
+    header("Location: /verperfil");
+    exit;
 }
+
 }

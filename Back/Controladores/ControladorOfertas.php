@@ -4,6 +4,7 @@ namespace App\Controladores;
 use App\DAO\OfertaDAO;
 use App\DAO\ServicioDAO;
 use App\Helpers\Sesion;
+use App\Helpers\Validador;
 use App\Modelo\Oferta;
 use App\Modelo\Usuario;
 use Twig\Environment;
@@ -13,7 +14,36 @@ class ControladorOfertas{
         $this->twig= $twig;
     }
 
+public function sacarOfertasByServicio(int $id) {
 
+    $servicioDAO = new ServicioDAO();
+    $ofertaDAO = new OfertaDAO();
+    $servicio = $servicioDAO->findById($id);
+
+    if ($servicio === null) {
+        header("Location: /servicios");
+        exit;
+    }
+
+    $ofertas = $ofertaDAO->findByIdServicio($id);
+
+    echo $this->twig->render("contenidos/oferta.html.twig", [
+        "servicio" => $servicio,
+        "ofertas" => $ofertas
+    ]);
+}
+
+public function verOferta(int $id) {
+    $oferta = (new OfertaDAO())->findById($id);
+    if ($oferta === null) {
+        header("Location: /servicios");
+        exit;
+    }
+
+    echo $this->twig->render("contenidos/verOferta.html.twig", [
+        "oferta" => $oferta
+    ]);
+}
 
 private function ofertaPropia(int $id): Oferta {
     $u = Sesion::dameLaSesion("user");
@@ -26,19 +56,6 @@ private function ofertaPropia(int $id): Oferta {
         }
     }
     return $o;
-}
-private function validarOferta(array $v): array {
-    $errores = [];
-    if ($v["puntos"] < 1) {
-        $errores['puntos'] = 'Los puntos deben ser mayores que 0.';
-    }
-    if ($v["tiempo"] < 1) {
-        $errores['tiempo'] = 'El tiempo debe ser mayor que 0.';
-    }
-    if ($v["descripcion"] === '') {
-        $errores['descripcion'] = 'La descripción es obligatoria.';
-    }
-    return $errores;
 }
 
 private function pintarMisOfertas(Usuario $u, array $valores, array $errores): void {
@@ -73,7 +90,7 @@ public function crearOferta() {
         "activo"      => isset($_POST['activo']) ? 1 : 0,
     ];
 
-    $errores = $this->validarOferta($valores);
+    $errores = Validador::oferta($valores);
     $servicio = (new ServicioDAO())->findById($valores["servicio"]);
     if ($servicio === null) {
         $errores['servicio'] = 'Elige un servicio válido.';
@@ -141,7 +158,7 @@ public function actualizarOferta(int $id) {
         "activo"      => isset($_POST['activo']),
     ];
 
-    $errores = $this->validarOferta($valores);
+    $errores = Validador::oferta($valores);
 
     if (empty($errores)) {
         

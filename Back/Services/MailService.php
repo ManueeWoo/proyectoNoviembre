@@ -147,7 +147,7 @@ class MailService
         try {
 
             // Renderizar cuerpo del email
-            $body = $this->renderTemplate(__DIR__ . '/../Plantillas/emails/ofertasolicitud.php', [
+            $body = $this->renderTemplate(__DIR__ . '/../Plantillas/emails/ofertaSolicitud.php', [
                 'solicitante' => $cliente,
                 'profesional' => $profesional,
                 'solicitud'   => $solicitud,
@@ -155,12 +155,12 @@ class MailService
             ]);
 
             $mail = $this->createMailer();
-            $mail->addAddress($cliente->getEmail(), $profesional->getNombre());
+            $mail->addAddress($profesional->getEmail(),$profesional->getNombre());
             $mail->Subject = '¡Un cliente ha solicitado tu oferta de trueque!';
             
             // Adjuntar imagen local embebida inline
             $mail->addEmbeddedImage(
-                __DIR__ . '/../../assets/img/logo.png',
+                __DIR__ . '/../Public/upload/logo.png',
                 'logo_cid',
                 'logo.png'
             );
