@@ -49,7 +49,7 @@ body {
     flex-direction: column;
 }
 
-/* Contenedores de página: ocupan todo el ancho hasta su máximo y se centran */
+/* Contenedores de página */
 .servicios, .ofertas, .detalle, .mis, .quienes, .solicitud, .admin {
     width: 100%;
     margin: 0 auto;
@@ -188,9 +188,6 @@ body {
     margin: 0;
 }
 
-/* 
-   COMPONENTES COMPARTIDOS
- */
 /* Botones (admin y mis ofertas) */
 .btn {
     display: inline-block;
@@ -261,7 +258,6 @@ body {
     color: var(--peligro);
 }
 
-/* Mensajes de lista vacía */
 .servicios__vacio, .admin__vacio {
     padding: 20px 0;
     color: var(--suave);
@@ -273,7 +269,7 @@ body {
     text-align: center;
 }
 
-/* Filas de acciones (botones en línea) */
+/* filas de acciones*/
 .admin__acciones, .oferta__acciones, .sAcciones {
     display: flex;
     gap: 8px;
@@ -479,7 +475,6 @@ body {
     color: var(--naranja-osc);
 }
 
-/* Botón naranja (también lo usa quiénes somos) */
 .inicio .boton--principal, .quienes__boton {
     background: var(--naranja);
     color: #fff;
@@ -672,7 +667,6 @@ body {
     text-decoration: none;
 }
 
-/* Títulos y textos de las tarjetas de inicio y quiénes somos */
 .paso h3, .ventaja h3, .valor h3 {
     margin: 0 0 8px;
     font-size: 18px;
@@ -685,7 +679,7 @@ body {
 }
 
 /*
-   SERVICIOS (listado con filtros)
+   SERVICIOS 
 */
 .servicios__layout {
     display: grid;
@@ -798,7 +792,7 @@ body {
 }
 
 /*
-   OFERTAS: de un servicio (/servicio/id) y mis ofertas
+   OFERTAS (/servicio/id) 
  */
 .ofertas__volver {
     font-size: 14px;
@@ -937,16 +931,6 @@ body {
 /* 
    DETALLE DE UNA OFERTA
  */
-.detalle__migas {
-    margin-bottom: 16px;
-    font-size: 14px;
-    color: var(--suave);
-}
-
-.detalle__migas a {
-    color: inherit;
-    text-decoration: none;
-}
 
 .detalle__cols {
     display: grid;
