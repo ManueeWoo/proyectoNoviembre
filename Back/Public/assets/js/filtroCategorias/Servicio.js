@@ -12,10 +12,9 @@ let tarjetas = [];
 
 async function traer(url) {
     let respuesta = await fetch(url);
-    if (!respuesta.ok) {
-        throw new Error("Error " + respuesta.status + " en " + url);
+    if (respuesta.ok) {
+         return await respuesta.json();
     }
-    return await respuesta.json();
 }
 
 function crear(etiqueta, clase, texto) {
